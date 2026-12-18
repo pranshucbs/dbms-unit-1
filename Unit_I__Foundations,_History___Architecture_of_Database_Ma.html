@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>Unit I: Foundations, History & Architecture of Database Management Systems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --border-control: #c8c4b8;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --on-secondary: #ffffff;
+      --tertiary: #785008;
+      --tag-warm-bg: #f5e6c4;
+      --secondary-tint: #eaf1f4;
+      --positive-tint: #e8f3ee;
+      --error-tint: #fbeeed;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Semantic */
+      --positive: #2b6e52;
+      --warning: #b36b00;
+      --focus: #1f4e5f;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+      --badge-radius: 2px;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --control-border: 1px solid var(--border-control);
+      --shadow-tab: 0 1px 2px rgba(23, 24, 26, 0.08);
+      --shadow-selected: 0 2px 6px rgba(23, 24, 26, 0.06);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2.5rem, 1.5rem + 3.8vw, 4.25rem);
+      --headline-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      display: grid;
+      gap: var(--space-2xl);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    p { margin: 0; }
+    .prose {
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+    .prose + .prose { margin-top: var(--space-md); }
+
+    /* Briefing Defining Treatment 1: Dossier bar + pill */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.1875rem 0.5rem;
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: 0.125rem 0.4375rem;
+      border-radius: var(--badge-radius);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Briefing Defining Treatment 2: Title & petrol-slate standfirst */
+    .hero-title {
+      font-size: var(--display-size);
+      line-height: 1.08;
+      margin-bottom: var(--space-sm);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.14;
+      margin-bottom: var(--space-xs);
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.4;
+      color: var(--secondary);
+      max-width: 62ch;
+      margin-bottom: var(--space-md);
+    }
+
+    /* Briefing Defining Treatment 3: Crisp white bordered figure cards */
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .figure-card .value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      line-height: 1.15;
+    }
+    .card-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+
+    /* Briefing Defining Treatment 5: Warm stone aside box */
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+    }
+
+    /* Tags / chips */
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--tag-warm-bg);
+      color: var(--tertiary);
+      padding: 0.1875rem 0.5rem;
+      border-radius: var(--rounded);
+    }
+    .tag-chip.slate {
+      background: var(--secondary-tint);
+      color: var(--secondary);
+    }
+    .tag-chip.positive {
+      background: var(--positive-tint);
+      color: var(--positive);
+    }
+    .tag-chip.error {
+      background: var(--error-tint);
+      color: var(--error);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      line-height: 1.2;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+      border: var(--control-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .btn:hover {
+      background: var(--surface-container);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary-active.is-active {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      border-color: var(--secondary);
+    }
+
+    /* Jump index strip inside Hero */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .toc-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .toc-list {
+      list-style: none;
+      margin: var(--space-sm) 0 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .toc-link {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      text-decoration: none;
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      background: var(--surface-container);
+      color: var(--secondary);
+    }
+    .toc-link span.num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* Key stats row */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .metric-mini {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .metric-mini .val {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.5rem;
+      color: var(--on-surface);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-mini .sub {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Section 1: File System vs DBMS Simulator */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .scenario-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+      gap: var(--space-xs);
+    }
+    .mode-btn {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-radius: var(--badge-radius);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .mode-btn.is-active {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-tab);
+    }
+    .sim-output {
+      margin-top: var(--space-md);
+      border-top: var(--card-border);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .sim-code-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .code-panel {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+    .code-panel.is-error {
+      background: var(--error-tint);
+      border-color: var(--error);
+    }
+    .code-panel.is-ok {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+    }
+    .code-panel pre {
+      margin: var(--space-xs) 0 0;
+      white-space: pre-wrap;
+      font-family: inherit;
+    }
+
+    /* Section 2: History Timeline */
+    .timeline-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .era-btn {
+      flex: 1 1 115px;
+      min-height: 48px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .era-btn:hover {
+      background: var(--surface-container);
+    }
+    .era-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .era-btn .era-year {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+    .era-btn .era-name {
+      display: block;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .era-detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .era-facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--card-border);
+    }
+    .era-fact-item strong {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      letter-spacing: 0.05em;
+    }
+    .era-fact-item span {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .svg-stage {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 240px;
+    }
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Section 3: Schemas vs Instances & Data Models */
+    .schema-lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .data-table-wrap {
+      overflow-x: auto;
+      border-top: var(--section-rule);
+      margin-top: var(--space-sm);
+    }
+    table.briefing-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      background: var(--surface-container-low);
+    }
+    table.briefing-table th {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--section-rule);
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    table.briefing-table td {
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--card-border);
+      font-variant-numeric: tabular-nums;
+    }
+    table.briefing-table tr.is-new {
+      background: var(--secondary-tint);
+    }
+    .num-cell {
+      font-family: var(--font-label);
+      text-align: right;
+    }
+    .lab-form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-top: var(--space-md);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 120px;
+    }
+    .field-group label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .field-group input,
+    .field-group select {
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      border: var(--control-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+    }
+    .field-group select {
+      padding-right: var(--space-lg);
+    }
+    .inline-feedback {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: none;
+    }
+    .inline-feedback.is-visible { display: block; }
+    .inline-feedback.is-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border-left: 3px solid var(--error);
+    }
+    .inline-feedback.is-ok {
+      background: var(--positive-tint);
+      color: var(--positive);
+      border-left: 3px solid var(--positive);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .model-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .model-card h3 {
+      font-size: 1.125rem;
+    }
+
+    /* Section 4: Three-Schema Architecture */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .schema-stack {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .schema-tier {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: 4px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      cursor: pointer;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .schema-tier:hover {
+      background: var(--surface-container);
+    }
+    .schema-tier.is-selected {
+      border-left-color: var(--secondary);
+      background: var(--surface-container-low);
+      box-shadow: var(--shadow-selected);
+    }
+    .schema-tier.is-changed {
+      border-left-color: var(--primary-container);
+      background: var(--tag-warm-bg);
+    }
+    .schema-tier.is-shielded {
+      border-left-color: var(--positive);
+    }
+    .schema-tier-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+    .schema-tier-head strong {
+      font-family: var(--font-headline);
+      font-size: 1.125rem;
+    }
+    .mapping-bridge {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--secondary);
+      background: var(--secondary-tint);
+      border-radius: var(--rounded);
+    }
+
+    /* Section 5: Database Engine & DBA */
+    .engine-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .engine-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .engine-board {
+      display: grid;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    .engine-layer {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .engine-nodes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+    .engine-node {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--control-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .engine-node:hover {
+      background: var(--surface-container);
+    }
+    .engine-node.is-active {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      border-color: var(--secondary);
+    }
+    .engine-node.is-traced {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+    .trace-steps {
+      list-style: none;
+      margin: var(--space-md) 0 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .trace-steps li {
+      padding: var(--space-xs) var(--space-sm);
+      border-left: 2px solid var(--outline-variant);
+      font-size: 0.875rem;
+    }
+    .trace-steps li.is-lit {
+      border-left-color: var(--secondary);
+      background: var(--secondary-tint);
+      font-weight: 500;
+    }
+
+    /* Section 6: Client/Server & Semantic Search */
+    .arch-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+    .semantic-lab {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .semantic-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin: var(--space-sm) 0 var(--space-md);
+    }
+    .search-compare-cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .search-result-list {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .search-hit {
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+    }
+    .search-hit.is-top {
+      background: var(--secondary-tint);
+      border-color: var(--secondary);
+    }
+    .sim-bar-track {
+      height: 8px;
+      background: var(--surface-container-high);
+      border-radius: var(--badge-radius);
+      margin-top: var(--space-xs);
+      overflow: hidden;
+    }
+    .sim-bar-fill {
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Section 7: Concept Mastery Check */
+    .quiz-list {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .quiz-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+    }
+    .quiz-opt {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      background: var(--background);
+      border: var(--control-border);
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover {
+      background: var(--surface-container);
+    }
+    .quiz-opt.is-correct {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+      font-weight: 600;
+    }
+    .quiz-opt.is-wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+    }
+    .quiz-explain {
+      margin-top: var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      padding-top: var(--space-sm);
+      border-top: var(--card-border);
+    }
+
+    /* Container query example on model cards */
+    .card-wrapper { container-type: inline-size; }
+    @container (min-width: 520px) {
+      .two-col-inner {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-md);
+      }
+    }
+
+    /* Footer */
+    .sources-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-lg);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 820px) {
+      .hero-grid,
+      .split-layout,
+      .era-detail-grid,
+      .schema-lab-grid,
+      .arch-grid,
+      .engine-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .figure-card,
+      .toc-panel,
+      .semantic-lab,
+      .quiz-card {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+
+    <!-- HERO / OPENING BRIEFING -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">UNIT I DOSSIER</span>
+          <span class="dossier-meta">CSEG2072 · Database Management Systems · 7 Lecture Hours</span>
+        </div>
+        <span class="dossier-meta">Interactive Study Guide</span>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <h1 class="hero-title">From Magnetic Tape to Semantic Retrieval</h1>
+          <p class="standfirst">Why database management systems replaced fragile flat files, how seven decades of architecture shaped modern data infrastructure, and how schemas, engines, and vector retrieval work together.</p>
+          <p class="prose">Before database management systems existed, every enterprise application read and wrote directly to raw operating-system files. Duplicated records drifted out of sync, simple reporting questions required custom programs, and integrity rules sat buried inside application code. Unit I establishes the architectural blueprint that solved those failures—from Ted Codd’s relational breakthrough and the Three-Schema Architecture to modern embedding-based retrieval.</p>
+        </div>
+
+        <nav class="toc-panel" aria-label="Unit I Sections">
+          <span class="card-kicker">Unit I Roadmap</span>
+          <ol class="toc-list">
+            <li><a class="toc-link" href="#sec-basics"><span class="num">01</span><span>File Systems vs. DBMS Foundations</span></a></li>
+            <li><a class="toc-link" href="#sec-history"><span class="num">02</span><span>Seven Eras of Database History (1950s–Present)</span></a></li>
+            <li><a class="toc-link" href="#sec-models"><span class="num">03</span><span>Data Models, Schemas &amp; Live Instances</span></a></li>
+            <li><a class="toc-link" href="#sec-threeschema"><span class="num">04</span><span>Three-Schema Architecture &amp; Independence</span></a></li>
+            <li><a class="toc-link" href="#sec-engine"><span class="num">05</span><span>Database Engine, Languages &amp; DBA Roles</span></a></li>
+            <li><a class="toc-link" href="#sec-modern"><span class="num">06</span><span>Client/Server &amp; Semantic Vector Search</span></a></li>
+            <li><a class="toc-link" href="#sec-quiz"><span class="num">07</span><span>Unit I Concept Mastery Check</span></a></li>
+          </ol>
+        </nav>
+      </div>
+
+      <div class="metrics-strip">
+        <div class="metric-mini">
+          <span class="card-kicker">Core Architecture</span>
+          <div class="val">3 Levels</div>
+          <div class="sub">External views, Conceptual schema, Internal physical storage</div>
+        </div>
+        <div class="metric-mini">
+          <span class="card-kicker">Historical Span</span>
+          <div class="val">70+ Years</div>
+          <div class="sub">Sequential magnetic tapes (1950s) to multi-core &amp; vector stores</div>
+        </div>
+        <div class="metric-mini">
+          <span class="card-kicker">Engine Pillars</span>
+          <div class="val">3 Modules</div>
+          <div class="sub">Storage Manager, Query Processor, Transaction Manager</div>
+        </div>
+        <div class="metric-mini">
+          <span class="card-kicker">Syllabus Allocation</span>
+          <div class="val">7 Hours</div>
+          <div class="sub">Foundations, models, architectures &amp; semantic retrieval</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: BASICS & FILE SYSTEM VS DBMS -->
+    <section id="sec-basics">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">01</span>
+          <span class="dossier-meta">Basics &amp; Motivation · Applications &amp; File-System Failures</span>
+        </div>
+        <span class="tag-chip slate">Interactive Failure Lab</span>
+      </div>
+
+      <h2 class="section-title">Why Organizations Abandoned Direct File Systems</h2>
+      <p class="standfirst">Enterprise, banking, manufacturing, and university systems needed shared, consistent, and rule-enforced data—something raw OS files could never guarantee.</p>
+
+      <div class="split-layout">
+        <div>
+          <p class="prose">A <strong>Database Management System (DBMS)</strong> is a collection of interrelated data and a set of programs to access that data conveniently and efficiently. Across real-world domains—from university student transcripts and banking credit-card transactions to manufacturing supply chains and human-resource payroll—data must outlive individual programs.</p>
+          <p class="prose">In the early days, applications were built directly on top of operating-system file systems. That choice introduced four structural failures documented in Silberschatz, Korth &amp; Sudarshan: <strong>data redundancy and inconsistency</strong>, <strong>difficulty in accessing data</strong>, <strong>data isolation</strong>, and <strong>integrity problems</strong>.</p>
+
+          <div class="aside-box" style="margin-top: var(--space-lg);">
+            <span class="card-kicker">Where DBMS Runs Every Day</span>
+            <p style="font-size: 0.9375rem;"><strong>Enterprise:</strong> Sales, accounting, employee salaries &amp; payroll taxes. <strong>Manufacturing:</strong> Production, inventory, supply chains. <strong>Banking &amp; Finance:</strong> Accounts, loans, real-time stock feeds. <strong>Universities:</strong> Course registration &amp; grade transcripts.</p>
+          </div>
+        </div>
+
+        <div class="figure-card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md);">
+            <span class="card-kicker" style="margin: 0;">Select Failure Scenario</span>
+            <div class="mode-switch" role="group" aria-label="Architecture mode">
+              <button type="button" class="mode-btn is-active" id="fs-mode-file" onclick="setFsMode('file')">Early File System</button>
+              <button type="button" class="mode-btn" id="fs-mode-dbms" onclick="setFsMode('dbms')">With DBMS</button>
+            </div>
+          </div>
+
+          <div class="scenario-tabs">
+            <button type="button" class="btn is-active" id="scen-btn-redundancy" onclick="setFsScenario('redundancy')">Redundancy</button>
+            <button type="button" class="btn" id="scen-btn-access" onclick="setFsScenario('access')">Access Difficulty</button>
+            <button type="button" class="btn" id="scen-btn-isolation" onclick="setFsScenario('isolation')">Data Isolation</button>
+            <button type="button" class="btn" id="scen-btn-integrity" onclick="setFsScenario('integrity')">Integrity Rules</button>
+          </div>
+
+          <div class="sim-output" id="fs-sim-output">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: HISTORY OF DATABASE SYSTEMS -->
+    <section id="sec-history">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">02</span>
+          <span class="dossier-meta">Historical Evolution · 1950s to the AI-Driven Present</span>
+        </div>
+        <span class="tag-chip">Chronological Explorer</span>
+      </div>
+
+      <h2 class="section-title">How Storage Hardware and Mathematical Models Rewrote Data History</h2>
+      <p class="standfirst">Every major database era emerged when a hardware bottleneck broke—from sequential magnetic tapes to direct-access disks, multi-core memory, and dense vector spaces.</p>
+
+      <div class="timeline-controls" role="tablist" aria-label="Database History Eras">
+        <button type="button" class="era-btn is-active" id="era-btn-1950s" onclick="selectEra('1950s')">
+          <span class="era-year">1950s–early 60s</span>
+          <span class="era-name">Magnetic Tapes</span>
+        </button>
+        <button type="button" class="era-btn" id="era-btn-1970s" onclick="selectEra('1970s')">
+          <span class="era-year">Late 1960s–70s</span>
+          <span class="era-name">Relational Birth</span>
+        </button>
+        <button type="button" class="era-btn" id="era-btn-1980s" onclick="selectEra('1980s')">
+          <span class="era-year">1980s</span>
+          <span class="era-name">SQL &amp; Parallel</span>
+        </button>
+        <button type="button" class="era-btn" id="era-btn-1990s" onclick="selectEra('1990s')">
+          <span class="era-year">1990s</span>
+          <span class="era-name">Warehouses &amp; Web</span>
+        </button>
+        <button type="button" class="era-btn" id="era-btn-2000s" onclick="selectEra('2000s')">
+          <span class="era-year">2000s</span>
+          <span class="era-name">Big Data &amp; NoSQL</span>
+        </button>
+        <button type="button" class="era-btn" id="era-btn-2010s" onclick="selectEra('2010s')">
+          <span class="era-year">2010s</span>
+          <span class="era-name">SQL Reloaded</span>
+        </button>
+        <button type="button" class="era-btn" id="era-btn-modern" onclick="selectEra('modern')">
+          <span class="era-year">Modern Era</span>
+          <span class="era-name">Semantic Vectors</span>
+        </button>
+      </div>
+
+      <div class="figure-card">
+        <div class="era-detail-grid">
+          <div id="era-copy-panel">
+            <!-- Populated by JS -->
+          </div>
+          <div class="svg-stage">
+            <span class="card-kicker" id="era-viz-caption">Access &amp; Structural Paradigm</span>
+            <div id="era-svg-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: DATA MODELS, SCHEMAS & INSTANCES -->
+    <section id="sec-models">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">03</span>
+          <span class="dossier-meta">Concepts &amp; Architecture · Data Models, Schemas &amp; Instances</span>
+        </div>
+        <span class="tag-chip slate">Live Schema vs. Instance Lab</span>
+      </div>
+
+      <h2 class="section-title">Schemas Stay Fixed While Instances Change Every Millisecond</h2>
+      <p class="standfirst">A data model describes data, relationships, semantics, and constraints. Within it, the schema is the architectural blueprint; the instance is the snapshot of rows at a single moment.</p>
+
+      <div class="schema-lab-grid">
+        <div class="figure-card">
+          <span class="card-kicker">Database Schema (DDL Blueprint · Rarely Changes)</span>
+          <p style="font-size: 0.9375rem; color: var(--on-surface-variant); margin-bottom: var(--space-sm);">Compiled by the DDL compiler and stored as metadata in the <strong>Data Dictionary</strong>, including key and domain constraints.</p>
+          <div class="code-panel">
+            <span class="tag-chip">COMPANY.EMPLOYEE</span>
+<pre>CREATE TABLE EMPLOYEE (
+  Fname   VARCHAR(15) NOT NULL,
+  Lname   VARCHAR(15) NOT NULL,
+  Ssn     CHAR(9)     NOT NULL,
+  Salary  DECIMAL(10,2),
+  Dno     INT         NOT NULL,
+  PRIMARY KEY (Ssn)
+);</pre>
+          </div>
+          <div class="aside-box" style="margin-top: var(--space-md);">
+            <span class="card-kicker">Logical vs. Physical Design</span>
+            <p style="font-size: 0.875rem;"><strong>Logical Design</strong> decides which attributes to record (business choice) and how to group them into relation schemas (CS choice). <strong>Physical Design</strong> determines how those schemas sit on disk.</p>
+          </div>
+        </div>
+
+        <div class="figure-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+            <span class="card-kicker" style="margin: 0;">Database Instance (Current Snapshot · Mutates Live)</span>
+            <span class="tag-chip positive" id="instance-row-count">4 Tuples Loaded</span>
+          </div>
+
+          <div class="data-table-wrap">
+            <table class="briefing-table" aria-label="Employee database instance">
+              <thead>
+                <tr>
+                  <th>Fname</th>
+                  <th>Lname</th>
+                  <th>Ssn (PK)</th>
+                  <th style="text-align: right;">Salary</th>
+                  <th style="text-align: right;">Dno</th>
+                </tr>
+              </thead>
+              <tbody id="instance-tbody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="lab-form-row">
+            <div class="field-group">
+              <label for="inp-fname">First Name</label>
+              <input type="text" id="inp-fname" value="Ramesh">
+            </div>
+            <div class="field-group">
+              <label for="inp-lname">Last Name</label>
+              <input type="text" id="inp-lname" value="Narayan">
+            </div>
+            <div class="field-group">
+              <label for="inp-ssn">SSN (9 digits)</label>
+              <input type="text" id="inp-ssn" value="666884444" maxlength="9">
+            </div>
+            <div class="field-group">
+              <label for="inp-salary">Salary</label>
+              <input type="number" id="inp-salary" value="38000">
+            </div>
+            <div class="field-group" style="flex: 0 1 80px;">
+              <label for="inp-dno">Dno</label>
+              <input type="number" id="inp-dno" value="5">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="insertInstanceRow()">Insert Tuple</button>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-sm);">
+            <button type="button" class="btn" onclick="testDuplicateSsn()">Test Duplicate PK</button>
+            <button type="button" class="btn" onclick="testNegativeSalary()">Test Negative Salary</button>
+            <button type="button" class="btn" onclick="resetInstance()">Reset Snapshot</button>
+          </div>
+          <div id="instance-feedback" class="inline-feedback" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <h3 style="margin-top: var(--space-xl); font-size: var(--subhead-size);">Taxonomy of Database Data Models</h3>
+      <p class="prose" style="margin-top: var(--space-xs);">Every DBMS organizes concepts using one of these foundational data models—spanning early pointer systems, relational tables, design diagrams, and modern vector embeddings.</p>
+
+      <div class="card-grid">
+        <article class="model-card">
+          <span class="tag-chip slate">Dominant Commercial Model</span>
+          <h3>Relational Model</h3>
+          <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">Represents all data as two-dimensional tables (relations) of rows and columns. Enforces primary/foreign keys and powers SQL queries.</p>
+        </article>
+        <article class="model-card">
+          <span class="tag-chip">Database Design</span>
+          <h3>Entity-Relationship (ER) Model</h3>
+          <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">Conceptual model of real-world entities, attributes, and relationship constraints used primarily to design schemas before table creation.</p>
+        </article>
+        <article class="model-card">
+          <span class="tag-chip slate">Complex Types</span>
+          <h3>Object-Based Models</h3>
+          <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">Object-oriented and object-relational extensions that encapsulate methods, inheritance, and nested structures directly within data types.</p>
+        </article>
+        <article class="model-card">
+          <span class="tag-chip slate">Flexible Schemas</span>
+          <h3>Semi-Structured (XML / Document)</h3>
+          <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">Allows individual records of the same type to carry different sets of attributes—crucial for web exchange and document stores.</p>
+        </article>
+        <article class="model-card">
+          <span class="tag-chip">Legacy (1960s–70s)</span>
+          <h3>Hierarchical &amp; Network Models</h3>
+          <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">Older record-based models using rigid parent-child trees (hierarchical) or many-to-many pointer graphs (network) requiring manual navigation.</p>
+        </article>
+        <article class="model-card">
+          <span class="tag-chip positive">Modern AI Systems</span>
+          <h3>Vector &amp; Embedding Model</h3>
+          <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">Maps text, images, and records into high-dimensional numeric vectors so databases can retrieve items by semantic similarity.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 4: THREE-SCHEMA ARCHITECTURE & DATA INDEPENDENCE -->
+    <section id="sec-threeschema">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">04</span>
+          <span class="dossier-meta">ANSI/SPARC Abstraction · Three-Schema Architecture &amp; Data Independence</span>
+        </div>
+        <span class="tag-chip">Change Impact Simulator</span>
+      </div>
+
+      <h2 class="section-title">Three Abstraction Layers Insulate Applications From Storage Changes</h2>
+      <p class="standfirst">The Three-Schema Architecture separates user views, enterprise logic, and physical disk layout—enabling Logical and Physical Data Independence.</p>
+
+      <div class="arch-grid">
+        <div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-md);">
+            <button type="button" class="btn is-active" id="indep-btn-baseline" onclick="triggerSchemaChange('baseline')">Baseline State</button>
+            <button type="button" class="btn" id="indep-btn-physical" onclick="triggerSchemaChange('physical')">Change Internal (Physical)</button>
+            <button type="button" class="btn" id="indep-btn-logical" onclick="triggerSchemaChange('logical')">Change Conceptual (Logical)</button>
+          </div>
+
+          <div class="schema-stack">
+            <button type="button" class="schema-tier is-selected" id="tier-external" onclick="inspectTier('external')">
+              <div class="schema-tier-head">
+                <strong>1. External Level (User Views)</strong>
+                <span class="tag-chip positive" id="badge-external">Stable</span>
+              </div>
+              <p style="font-size: 0.875rem; color: var(--on-surface-variant);">Tailored sub-schemas for specific users (e.g., Project Manager View hides employee salaries).</p>
+            </button>
+
+            <div class="mapping-bridge" id="bridge-logical">
+              <span>External / Conceptual Mapping</span>
+              <strong id="status-logical-indep">Logical Data Independence</strong>
+            </div>
+
+            <button type="button" class="schema-tier" id="tier-conceptual" onclick="inspectTier('conceptual')">
+              <div class="schema-tier-head">
+                <strong>2. Conceptual Level (Logical Schema)</strong>
+                <span class="tag-chip slate" id="badge-conceptual">Stable</span>
+              </div>
+              <p style="font-size: 0.875rem; color: var(--on-surface-variant);">Describes the entire database’s entities, data types, relationships, and integrity constraints.</p>
+            </button>
+
+            <div class="mapping-bridge" id="bridge-physical">
+              <span>Conceptual / Internal Mapping</span>
+              <strong id="status-physical-indep">Physical Data Independence</strong>
+            </div>
+
+            <button type="button" class="schema-tier" id="tier-internal" onclick="inspectTier('internal')">
+              <div class="schema-tier-head">
+                <strong>3. Internal Level (Physical Schema)</strong>
+                <span class="tag-chip slate" id="badge-internal">Stable</span>
+              </div>
+              <p style="font-size: 0.875rem; color: var(--on-surface-variant);">Defines low-level physical storage structures, block placement, compression, and B+ Tree access paths.</p>
+            </button>
+          </div>
+        </div>
+
+        <div class="figure-card" id="tier-inspector">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: DBMS ENGINE, LANGUAGES & DBA -->
+    <section id="sec-engine">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">05</span>
+          <span class="dossier-meta">System Internals · Query Processor, Storage Manager &amp; DBA</span>
+        </div>
+        <span class="tag-chip slate">Interactive Engine Trace</span>
+      </div>
+
+      <h2 class="section-title">Inside the Database Engine: How Queries Reach Disk Safely</h2>
+      <p class="standfirst">A DBMS partitions work across a Query Processor, a Storage Manager, and a Transaction Manager—governed by specialized languages and the Database Administrator.</p>
+
+      <div class="engine-controls">
+        <button type="button" class="btn is-active" id="trace-btn-none" onclick="runEngineTrace('none')">Inspect Components</button>
+        <button type="button" class="btn" id="trace-btn-ddl" onclick="runEngineTrace('ddl')">Trace DDL (CREATE TABLE)</button>
+        <button type="button" class="btn" id="trace-btn-dml" onclick="runEngineTrace('dml')">Trace DML (SELECT Query)</button>
+        <button type="button" class="btn" id="trace-btn-dba" onclick="runEngineTrace('dba')">Trace DBA Governance</button>
+      </div>
+
+      <div class="engine-layout">
+        <div class="engine-board">
+          <div class="engine-layer">
+            <span class="card-kicker" style="margin-bottom: 0;">Users &amp; Database Languages (DDL &amp; DML)</span>
+            <div class="engine-nodes">
+              <button type="button" class="engine-node" id="node-users" onclick="selectEngineNode('users')">Naive &amp; App Users</button>
+              <button type="button" class="engine-node" id="node-sophisticated" onclick="selectEngineNode('sophisticated')">Sophisticated Users</button>
+              <button type="button" class="engine-node" id="node-dba" onclick="selectEngineNode('dba')">DBA (Administrator)</button>
+            </div>
+          </div>
+
+          <div class="engine-layer">
+            <span class="card-kicker" style="margin-bottom: 0;">Query Processor Component</span>
+            <div class="engine-nodes">
+              <button type="button" class="engine-node" id="node-ddl" onclick="selectEngineNode('ddl')">DDL Interpreter</button>
+              <button type="button" class="engine-node" id="node-dml" onclick="selectEngineNode('dml')">DML Compiler &amp; Optimizer</button>
+              <button type="button" class="engine-node" id="node-eval" onclick="selectEngineNode('eval')">Query Evaluation Engine</button>
+            </div>
+          </div>
+
+          <div class="engine-layer">
+            <span class="card-kicker" style="margin-bottom: 0;">Storage Manager Component</span>
+            <div class="engine-nodes">
+              <button type="button" class="engine-node" id="node-auth" onclick="selectEngineNode('auth')">Auth &amp; Integrity Mgr</button>
+              <button type="button" class="engine-node" id="node-tx" onclick="selectEngineNode('tx')">Transaction Manager</button>
+              <button type="button" class="engine-node" id="node-file" onclick="selectEngineNode('file')">File Manager</button>
+              <button type="button" class="engine-node" id="node-buf" onclick="selectEngineNode('buf')">Buffer Manager</button>
+            </div>
+          </div>
+
+          <div class="engine-layer">
+            <span class="card-kicker" style="margin-bottom: 0;">Physical Disk Storage Structures</span>
+            <div class="engine-nodes">
+              <button type="button" class="engine-node" id="node-datafiles" onclick="selectEngineNode('datafiles')">Data Files</button>
+              <button type="button" class="engine-node" id="node-dict" onclick="selectEngineNode('dict')">Data Dictionary</button>
+              <button type="button" class="engine-node" id="node-indices" onclick="selectEngineNode('indices')">Indices</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="figure-card" id="engine-detail-panel">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="card-grid" style="margin-top: var(--space-lg);">
+        <div class="aside-box">
+          <span class="card-kicker">Pure vs. Commercial DML</span>
+          <p style="font-size: 0.9375rem;"><strong>Pure query languages</strong> (Relational Algebra, Tuple Relational Calculus, Domain Relational Calculus) prove computational power and guide query optimization. <strong>Commercial DML</strong> is led by <strong>SQL</strong>.</p>
+        </div>
+        <div class="aside-box">
+          <span class="card-kicker">Database Administrator (DBA) Functions</span>
+          <p style="font-size: 0.9375rem;">Central authority responsible for schema definition, storage &amp; access-method setup, schema/physical modification, authorization grants, routine backups, disk space checks, and performance monitoring.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: CENTRALIZED VS CLIENT/SERVER & SEMANTIC SEARCH -->
+    <section id="sec-modern">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">06</span>
+          <span class="dossier-meta">System Topologies &amp; Modern Retrieval · Centralized, Client/Server &amp; Embeddings</span>
+        </div>
+        <span class="tag-chip positive">Semantic vs. Keyword Lab</span>
+      </div>
+
+      <h2 class="section-title">From Centralized Mainframes to Client/Server and Embedding-Based Retrieval</h2>
+      <p class="standfirst">Modern DBMS deployments split client interfaces from database servers—and increasingly pair exact relational matching with vector semantic search.</p>
+
+      <div class="arch-compare-grid">
+        <div class="figure-card">
+          <span class="tag-chip">Single-Node Topology</span>
+          <h3 style="margin-top: var(--space-xs); margin-bottom: var(--space-xs);">Centralized DBMS Architecture</h3>
+          <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">All DBMS functionality, application execution, and user interface processing run on a single central mainframe or host computer, connected to dumb terminals.</p>
+          <ul style="margin: var(--space-sm) 0 0; padding-left: var(--space-md); font-size: 0.875rem; color: var(--on-surface);">
+            <li>Simple centralized administration and backup.</li>
+            <li>Limited scalability when concurrent user load rises.</li>
+          </ul>
+        </div>
+        <div class="figure-card">
+          <span class="tag-chip slate">Distributed Topology</span>
+          <h3 style="margin-top: var(--space-xs); margin-bottom: var(--space-xs);">Client/Server Architecture</h3>
+          <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">Separates user-facing clients (UI, forms, application logic) from specialized database servers (query processing, transaction management, disk storage) over a network.</p>
+          <ul style="margin: var(--space-sm) 0 0; padding-left: var(--space-md); font-size: 0.875rem; color: var(--on-surface);">
+            <li>2-tier (Client ↔ DBMS Server) or 3-tier (Client ↔ App Server ↔ DBMS).</li>
+            <li>Matches modern cloud and web-scale concurrency demands.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="semantic-lab">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+          <div>
+            <span class="card-kicker" style="margin-bottom: var(--space-xs);">Unit I Modern Topic · Interactive Comparison</span>
+            <h3 style="font-size: var(--subhead-size);">Keyword Matching vs. Semantic Embedding Retrieval</h3>
+          </div>
+          <span class="dossier-meta">Cosine Similarity on 4D Concept Vectors</span>
+        </div>
+
+        <p style="font-size: 0.9375rem; color: var(--on-surface-variant); margin-top: var(--space-xs);">Traditional SQL filters match exact tokens or substrings. When a user searches by meaning using different vocabulary, keyword matching misses relevant records—while embedding-based retrieval ranks records by geometric proximity in vector space.</p>
+
+        <div class="semantic-presets" role="group" aria-label="Sample semantic queries">
+          <button type="button" class="btn is-active" id="sem-q-0" onclick="runSemanticSearch(0)">“employee pay &amp; compensation”</button>
+          <button type="button" class="btn" id="sem-q-1" onclick="runSemanticSearch(1)">“who leads research division?”</button>
+          <button type="button" class="btn" id="sem-q-2" onclick="runSemanticSearch(2)">“student academic transcript”</button>
+          <button type="button" class="btn" id="sem-q-3" onclick="runSemanticSearch(3)">“protecting schema &amp; backups”</button>
+        </div>
+
+        <div class="search-compare-cols">
+          <div>
+            <span class="card-kicker">Traditional SQL Keyword Lookup (Exact Word Overlap)</span>
+            <div class="search-result-list" id="keyword-results"></div>
+          </div>
+          <div>
+            <span class="card-kicker">Embedding-Based Semantic Retrieval (Cosine Similarity)</span>
+            <div class="search-result-list" id="semantic-results"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: UNIT I CONCEPT MASTERY CHECK -->
+    <section id="sec-quiz">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">07</span>
+          <span class="dossier-meta">Self-Assessment · Unit I Concept Check</span>
+        </div>
+        <span class="tag-chip" id="quiz-score-badge">Score: 0 / 5</span>
+      </div>
+
+      <h2 class="section-title">Verify Your Unit I Understanding</h2>
+      <p class="standfirst">Test core definitions across file-system motivation, database history, data independence, engine components, and semantic retrieval.</p>
+
+      <div class="quiz-list" id="quiz-container">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <footer class="sources-footer">
+      <strong style="color: var(--on-surface);">Sources &amp; Curriculum Grounding</strong>
+      <span>Syllabus: CSEG2072 Database Management Systems (Syllabus v1.0, Unit I: Introduction to Databases, 7 Lecture Hours).</span>
+      <span>Textbook Material: Silberschatz, Korth &amp; Sudarshan, <em>Database System Concepts</em> (7th Edition) — Chapter 1: Introduction; Elmasri &amp; Navathe, <em>Fundamentals of Database Systems</em> (7th Edition).</span>
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. FILE SYSTEM VS DBMS FAILURE LAB
+    // =========================================================================
+    var currentFsMode = 'file';
+    var currentFsScenario = 'redundancy';
+
+    var FS_SCENARIOS = {
+      redundancy: {
+        title: `Data Redundancy & Inconsistency`,
+        fileSummary: `Two separate programs (HR and Payroll) maintain independent flat files for John Smith. HR updates his Houston address, but Payroll still prints checks for an old address—wasting storage and creating conflicting truth.`,
+        fileLeftLabel: `hr_employees.txt`,
+        fileLeftCode: `123456789 | John Smith | 731 Fondren, Houston TX`,
+        fileRightLabel: `payroll_master.dat`,
+        fileRightCode: `123456789 | John Smith | 412 Elm St, Dallas TX  <-- STALE!`,
+        dbmsSummary: `A normalized relational database stores John Smith’s address in a single EMPLOYEE tuple referenced by primary key Ssn. Every department reads the exact same authoritative record.`,
+        dbmsLeftLabel: `EMPLOYEE (Single Source of Truth)`,
+        dbmsLeftCode: `Ssn: '123456789' -> Address: '731 Fondren, Houston TX'`,
+        dbmsRightLabel: `PAYROLL VIEW (Reads via Foreign Key)`,
+        dbmsRightCode: `SELECT Fname, Address, Salary FROM EMPLOYEE WHERE Ssn='123456789';`
+      },
+      access: {
+        title: `Difficulty in Accessing Data`,
+        fileSummary: `A manager suddenly asks for all Department 5 employees earning over $35,000. Because no existing report filters by both fields, programmers must write, compile, and test a brand-new file-parsing script.`,
+        fileLeftLabel: `Existing Report Script`,
+        fileLeftCode: `// Only supports lookup by Ssn\nwhile (readLine(file)) { if (ssn == target) print(); }`,
+        fileRightLabel: `New Ad-Hoc Request`,
+        fileRightCode: `BLOCKED: Must write custom C/COBOL parser for Dno=5 AND Salary>35000.`,
+        dbmsSummary: `With a declarative query language (SQL), sophisticated users express what data they want without writing low-level file-traversal code. The DML compiler builds an evaluation plan automatically.`,
+        dbmsLeftLabel: `Ad-Hoc SQL Query`,
+        dbmsLeftCode: `SELECT Fname, Lname, Salary\nFROM EMPLOYEE\nWHERE Dno = 5 AND Salary > 35000;`,
+        dbmsRightLabel: `Immediate Result`,
+        dbmsRightCode: `Franklin Wong | 40000\nRamesh Narayan | 38000`
+      },
+      isolation: {
+        title: `Data Isolation Across Formats`,
+        fileSummary: `Employee data sits in fixed-width binary records, while department locations sit in comma-separated text. Combining them requires fragile custom glue code that breaks whenever field offsets change.`,
+        fileLeftLabel: `employee.bin (Fixed Width)`,
+        fileLeftCode: `0x00: JohnSmith   123456789 05\n0x20: FranklinWong333445555 05`,
+        fileRightLabel: `dept_loc.csv (Comma Delimited)`,
+        fileRightCode: `5,Houston\n5,Stafford\n4,Stafford`,
+        dbmsSummary: `All relations live under a unified schema managed by the Storage Manager and Data Dictionary. Relational joins correlate tuples seamlessly regardless of physical block storage.`,
+        dbmsLeftLabel: `Unified Relational Join`,
+        dbmsLeftCode: `SELECT E.Fname, D.Dlocation\nFROM EMPLOYEE E JOIN DEPT_LOCATIONS D\n  ON E.Dno = D.Dnumber;`,
+        dbmsRightLabel: `Correlated Output`,
+        dbmsRightCode: `John | Houston\nJohn | Stafford`
+      },
+      integrity: {
+        title: `Buried Integrity Constraints`,
+        fileSummary: `Business rules such as "Salary > 0" or "Dno must exist in DEPARTMENT" are buried inside individual application programs. If a new script writes directly to the file, invalid values corrupt stored records.`,
+        fileLeftLabel: `Legacy App Check (Bypassed)`,
+        fileLeftCode: `// Old app checks Salary > 0\n// New batch importer skips check!`,
+        fileRightLabel: `Corrupted Raw File`,
+        fileRightCode: `999887777 | Alicia Zelaya | Salary: -25000  <-- INVALID!`,
+        dbmsSummary: `Constraints are declared explicitly in the schema (DDL) and stored in the Data Dictionary. The Authorization & Integrity Manager blocks any violating insert or update across all applications.`,
+        dbmsLeftLabel: `Explicit DDL Constraint`,
+        dbmsLeftCode: `CHECK (Salary > 0),\nFOREIGN KEY (Dno) REFERENCES DEPARTMENT(Dnumber)`,
+        dbmsRightLabel: `Enforcement Result`,
+        dbmsRightCode: `REJECTED: CHECK constraint violation on Salary (-25000).`
+      }
+    };
+
+    function setFsMode(mode) {
+      currentFsMode = mode;
+      var btnFile = document.getElementById('fs-mode-file');
+      var btnDbms = document.getElementById('fs-mode-dbms');
+      if (btnFile) btnFile.classList.toggle('is-active', mode === 'file');
+      if (btnDbms) btnDbms.classList.toggle('is-active', mode === 'dbms');
+      renderFsSimulator();
+    }
+
+    function setFsScenario(scen) {
+      currentFsScenario = scen;
+      var keys = ['redundancy', 'access', 'isolation', 'integrity'];
+      for (var i = 0; i < keys.length; i++) {
+        var btn = document.getElementById('scen-btn-' + keys[i]);
+        if (btn) btn.classList.toggle('is-active', keys[i] === scen);
+      }
+      renderFsSimulator();
+    }
+
+    function renderFsSimulator() {
+      var container = document.getElementById('fs-sim-output');
+      if (!container) return;
+      var data = FS_SCENARIOS[currentFsScenario];
+      if (!data) return;
+
+      var isFile = currentFsMode === 'file';
+      var summary = isFile ? data.fileSummary : data.dbmsSummary;
+      var leftLabel = isFile ? data.fileLeftLabel : data.dbmsLeftLabel;
+      var leftCode = isFile ? data.fileLeftCode : data.dbmsLeftCode;
+      var rightLabel = isFile ? data.fileRightLabel : data.dbmsRightLabel;
+      var rightCode = isFile ? data.fileRightCode : data.dbmsRightCode;
+      var statusBadge = isFile
+        ? `<span class="tag-chip error">File-System Failure</span>`
+        : `<span class="tag-chip positive">Solved by DBMS</span>`;
+      var rightClass = isFile ? `code-panel is-error` : `code-panel is-ok`;
+
+      container.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <strong style="font-family: var(--font-headline); font-size: 1.125rem;">${data.title}</strong>
+          ${statusBadge}
+        </div>
+        <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">${summary}</p>
+        <div class="sim-code-grid">
+          <div class="code-panel">
+            <span class="card-kicker" style="margin: 0;">${leftLabel}</span>
+            <pre>${leftCode}</pre>
+          </div>
+          <div class="${rightClass}">
+            <span class="card-kicker" style="margin: 0;">${rightLabel}</span>
+            <pre>${rightCode}</pre>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 2. HISTORY TIMELINE EXPLORER
+    // =========================================================================
+    var ERAS = {
+      '1950s': {
+        year: `1950s & Early 1960s`,
+        title: `Sequential Processing on Magnetic Tapes`,
+        summary: `Data processing relied on magnetic tapes for storage and punched cards for input. Because tapes allowed only sequential access, locating a single record meant scanning every preceding record on the reel.`,
+        medium: `Magnetic Tapes & Punched Cards`,
+        access: `Sequential Access Only`,
+        model: `Flat Batch Files`,
+        milestone: `Early payroll & census batch runs`,
+        svgCaption: `Sequential Tape Reel (O(n) linear scan)`,
+        svg: `<svg viewBox="0 0 340 175" aria-hidden="true">
+          <circle cx="95" cy="82" r="46" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+          <circle cx="95" cy="82" r="14" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <circle cx="245" cy="82" r="46" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+          <circle cx="245" cy="82" r="14" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <line x1="95" y1="128" x2="245" y2="128" stroke="var(--secondary)" stroke-width="3"/>
+          <rect x="135" y="118" width="70" height="20" rx="2" fill="var(--secondary)"/>
+          <text x="170" y="132" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-secondary)">READ HEAD</text>
+          <text x="170" y="160" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">REC 1 → REC 2 → REC 3 → TARGET</text>
+        </svg>`
+      },
+      '1970s': {
+        year: `Late 1960s & 1970s`,
+        title: `Direct-Access Disks and Ted Codd’s Relational Model`,
+        summary: `Hard disks unlocked direct access to arbitrary records. Network and hierarchical models dominated early systems, until Ted Codd defined the relational data model (earning the ACM Turing Award). IBM Research launched System R, Michael Stonebraker started Ingres at UC Berkeley, and Oracle released the first commercial relational database.`,
+        medium: `Magnetic Hard Disks`,
+        access: `Direct Random Access`,
+        model: `Hierarchical, Network & Relational`,
+        milestone: `Codd, System R, Ingres, Oracle`,
+        svgCaption: `From Pointer Trees to Relational Tables`,
+        svg: `<svg viewBox="0 0 340 175" aria-hidden="true">
+          <rect x="20" y="24" width="130" height="122" rx="4" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+          <text x="85" y="44" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-surface-variant)">POINTER GRAPH</text>
+          <circle cx="85" cy="68" r="11" fill="var(--data-context)"/>
+          <circle cx="55" cy="116" r="11" fill="var(--data-context)"/>
+          <circle cx="115" cy="116" r="11" fill="var(--data-context)"/>
+          <line x1="78" y1="77" x2="60" y2="106" stroke="var(--outline-variant)" stroke-width="1.5"/>
+          <line x1="92" y1="77" x2="110" y2="106" stroke="var(--outline-variant)" stroke-width="1.5"/>
+          <path d="M160 85 L182 85" stroke="var(--outline)" stroke-width="2"/>
+          <polygon points="180,80 190,85 180,90" fill="var(--outline)"/>
+          <rect x="195" y="24" width="128" height="122" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="2"/>
+          <rect x="195" y="24" width="128" height="24" fill="var(--secondary)"/>
+          <text x="259" y="40" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-secondary)">RELATION (TABLE)</text>
+          <line x1="195" y1="72" x2="323" y2="72" stroke="var(--outline-variant)" stroke-width="1"/>
+          <line x1="195" y1="96" x2="323" y2="96" stroke="var(--outline-variant)" stroke-width="1"/>
+          <line x1="195" y1="120" x2="323" y2="120" stroke="var(--outline-variant)" stroke-width="1"/>
+          <line x1="255" y1="48" x2="255" y2="146" stroke="var(--outline-variant)" stroke-width="1"/>
+        </svg>`
+      },
+      '1980s': {
+        year: `1980s`,
+        title: `SQL Standardization, Parallel & Object Systems`,
+        summary: `Research relational prototypes evolved into commercial products as SQL became the industrial standard. Parallel and distributed database architectures emerged (Wisconsin, IBM, Teradata) alongside object-oriented database systems.`,
+        medium: `Multi-Disk Arrays`,
+        access: `Indexed & Parallel Scans`,
+        model: `Standardized SQL & Object-Oriented`,
+        milestone: `SQL industrial standard; Teradata`,
+        svgCaption: `Partitioned Parallel Query Execution`,
+        svg: `<svg viewBox="0 0 340 175" aria-hidden="true">
+          <rect x="110" y="16" width="120" height="32" rx="4" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <text x="170" y="36" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-primary-container)">SQL QUERY PLAN</text>
+          <line x1="170" y1="48" x2="65" y2="88" stroke="var(--secondary)" stroke-width="1.5"/>
+          <line x1="170" y1="48" x2="170" y2="88" stroke="var(--secondary)" stroke-width="1.5"/>
+          <line x1="170" y1="48" x2="275" y2="88" stroke="var(--secondary)" stroke-width="1.5"/>
+          <rect x="25" y="90" width="80" height="54" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.5"/>
+          <rect x="130" y="90" width="80" height="54" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.5"/>
+          <rect x="235" y="90" width="80" height="54" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.5"/>
+          <text x="65" y="121" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-surface)">NODE 1</text>
+          <text x="170" y="121" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-surface)">NODE 2</text>
+          <text x="275" y="121" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-surface)">NODE 3</text>
+        </svg>`
+      },
+      '1990s': {
+        year: `1990s`,
+        title: `Multi-Terabyte Data Warehouses & Web Commerce`,
+        summary: `Enterprises deployed large decision-support and data-mining pipelines over multi-terabyte data warehouses. Simultaneously, the emergence of Web commerce demanded high-availability online databases behind browser storefronts.`,
+        medium: `Terabyte RAID Storage`,
+        access: `OLTP + OLAP Warehousing`,
+        model: `Relational + Star Schemas`,
+        milestone: `Data mining & e-commerce boom`,
+        svgCaption: `Operational OLTP Feeding Multi-TB Warehouses`,
+        svg: `<svg viewBox="0 0 340 175" aria-hidden="true">
+          <rect x="24" y="30" width="90" height="44" rx="4" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+          <text x="69" y="56" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-surface)">WEB STORE</text>
+          <rect x="24" y="96" width="90" height="44" rx="4" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+          <text x="69" y="122" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-surface)">POINT OF SALE</text>
+          <line x1="114" y1="52" x2="188" y2="85" stroke="var(--secondary)" stroke-width="2"/>
+          <line x1="114" y1="118" x2="188" y2="85" stroke="var(--secondary)" stroke-width="2"/>
+          <rect x="190" y="36" width="124" height="98" rx="4" fill="var(--secondary)" stroke="var(--outline)" stroke-width="1.5"/>
+          <text x="252" y="80" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-secondary)">DATA WAREHOUSE</text>
+          <text x="252" y="98" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--primary-container)">MULTI-TERABYTE</text>
+        </svg>`
+      },
+      '2000s': {
+        year: `2000s`,
+        title: `Big Data Storage, NoSQL & MapReduce`,
+        summary: `Web-scale companies built distributed big-data storage systems (Google BigTable, Yahoo PNuts, Amazon) and "NoSQL" engines tailored for horizontal scale. Batch analytics moved beyond SQL via MapReduce and related frameworks.`,
+        medium: `Commodity Server Clusters`,
+        access: `Distributed Key-Value & MapReduce`,
+        model: `NoSQL (Key-Value, Column, Doc)`,
+        milestone: `BigTable, PNuts, MapReduce`,
+        svgCaption: `Horizontal Sharding Across Commodity Clusters`,
+        svg: `<svg viewBox="0 0 340 175" aria-hidden="true">
+          <rect x="28" y="24" width="64" height="52" rx="4" fill="var(--surface-container-low)" stroke="var(--data-2)" stroke-width="2"/>
+          <rect x="138" y="24" width="64" height="52" rx="4" fill="var(--surface-container-low)" stroke="var(--data-2)" stroke-width="2"/>
+          <rect x="248" y="24" width="64" height="52" rx="4" fill="var(--surface-container-low)" stroke="var(--data-2)" stroke-width="2"/>
+          <text x="60" y="54" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-surface)">SHARD A-G</text>
+          <text x="170" y="54" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-surface)">SHARD H-P</text>
+          <text x="280" y="54" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-surface)">SHARD Q-Z</text>
+          <rect x="65" y="106" width="210" height="40" rx="4" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+          <text x="170" y="130" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface)">MAP → SHUFFLE → REDUCE</text>
+          <line x1="60" y1="76" x2="110" y2="106" stroke="var(--outline-variant)" stroke-width="1.5"/>
+          <line x1="170" y1="76" x2="170" y2="106" stroke="var(--outline-variant)" stroke-width="1.5"/>
+          <line x1="280" y1="76" x2="230" y2="106" stroke="var(--outline-variant)" stroke-width="1.5"/>
+        </svg>`
+      },
+      '2010s': {
+        year: `2010s`,
+        title: `SQL Reloaded & Multi-Core Main-Memory Databases`,
+        summary: `The industry circled back to declarative querying: SQL front-ends were layered over MapReduce engines, massively parallel relational databases scaled across clusters, and multi-core main-memory databases eliminated disk-seek bottlenecks.`,
+        medium: `DRAM Main Memory & SSDs`,
+        access: `Multi-Core In-Memory Scans`,
+        model: `SQL Reloaded & NewSQL`,
+        milestone: `SQL-on-Hadoop & In-Memory DBs`,
+        svgCaption: `Declarative SQL Reclaiming Distributed Scale`,
+        svg: `<svg viewBox="0 0 340 175" aria-hidden="true">
+          <rect x="35" y="22" width="270" height="36" rx="4" fill="var(--secondary)" stroke="var(--outline)" stroke-width="1.5"/>
+          <text x="170" y="44" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-secondary)">SQL FRONT-END OPTIMIZER</text>
+          <rect x="35" y="74" width="125" height="70" rx="4" fill="var(--surface-container-low)" stroke="var(--data-3)" stroke-width="2"/>
+          <text x="97" y="106" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-surface)">MULTI-CORE</text>
+          <text x="97" y="122" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--data-3)">MAIN MEMORY</text>
+          <rect x="180" y="74" width="125" height="70" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="2"/>
+          <text x="242" y="106" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-surface)">MASSIVELY</text>
+          <text x="242" y="122" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--secondary)">PARALLEL ENGINE</text>
+        </svg>`
+      },
+      'modern': {
+        year: `Modern Era (Unit I)`,
+        title: `Semantic Search & Embedding-Based Retrieval`,
+        summary: `Modern databases bridge structured relational tables with AI-driven semantic retrieval. Records and queries are encoded as dense vector embeddings, enabling hybrid lookups that match conceptual meaning alongside exact SQL predicates.`,
+        medium: `Hybrid Relational + Vector Stores`,
+        access: `Exact SQL + Approximate Nearest Neighbor`,
+        model: `Relational + Vector Embeddings`,
+        milestone: `Semantic Search & RAG Pipelines`,
+        svgCaption: `Hybrid Structured Filter + Vector Proximity`,
+        svg: `<svg viewBox="0 0 340 175" aria-hidden="true">
+          <rect x="24" y="24" width="292" height="126" rx="4" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+          <line x1="48" y1="130" x2="296" y2="130" stroke="var(--outline-variant)" stroke-width="1"/>
+          <line x1="48" y1="36" x2="48" y2="130" stroke="var(--outline-variant)" stroke-width="1"/>
+          <circle cx="110" cy="68" r="28" fill="var(--secondary-tint)" stroke="var(--secondary)" stroke-dasharray="3 3" stroke-width="1.5"/>
+          <circle cx="106" cy="66" r="6" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5"/>
+          <circle cx="122" cy="76" r="5" fill="var(--secondary)"/>
+          <circle cx="96" cy="80" r="5" fill="var(--secondary)"/>
+          <circle cx="240" cy="108" r="5" fill="var(--data-context)"/>
+          <circle cx="268" cy="54" r="5" fill="var(--data-context)"/>
+          <text x="106" y="53" text-anchor="middle" font-family="var(--font-label)" font-size="8" fill="var(--on-surface)">QUERY VECTOR</text>
+          <text x="235" y="124" text-anchor="middle" font-family="var(--font-label)" font-size="8" fill="var(--on-surface-variant)">DISTANT CONCEPTS</text>
+        </svg>`
+      }
+    };
+
+    function selectEra(eraKey) {
+      var keys = ['1950s', '1970s', '1980s', '1990s', '2000s', '2010s', 'modern'];
+      for (var i = 0; i < keys.length; i++) {
+        var btn = document.getElementById('era-btn-' + keys[i]);
+        if (btn) btn.classList.toggle('is-active', keys[i] === eraKey);
+      }
+      var era = ERAS[eraKey];
+      if (!era) return;
+
+      var copyPanel = document.getElementById('era-copy-panel');
+      var svgCap = document.getElementById('era-viz-caption');
+      var svgBox = document.getElementById('era-svg-container');
+
+      if (copyPanel) {
+        copyPanel.innerHTML = `
+          <span class="dossier-pill">${era.year}</span>
+          <h3 style="font-size: 1.5rem; margin-top: 0.65rem; margin-bottom: 0.5rem;">${era.title}</h3>
+          <p class="prose" style="font-size: 0.96875rem;">${era.summary}</p>
+          <div class="era-facts">
+            <div class="era-fact-item"><strong>Storage Medium</strong><span>${era.medium}</span></div>
+            <div class="era-fact-item"><strong>Access Pattern</strong><span>${era.access}</span></div>
+            <div class="era-fact-item"><strong>Dominant Model</strong><span>${era.model}</span></div>
+            <div class="era-fact-item"><strong>Landmark Systems</strong><span>${era.milestone}</span></div>
+          </div>
+        `;
+      }
+      if (svgCap) svgCap.textContent = era.svgCaption;
+      if (svgBox) svgBox.innerHTML = era.svg;
+    }
+
+    // =========================================================================
+    // 3. SCHEMA VS INSTANCE INTERACTIVE LAB
+    // =========================================================================
+    var INITIAL_INSTANCE = [
+      { fname: `John`, lname: `Smith`, ssn: `123456789`, salary: 30000, dno: 5, isNew: false },
+      { fname: `Franklin`, lname: `Wong`, ssn: `333445555`, salary: 40000, dno: 5, isNew: false },
+      { fname: `Alicia`, lname: `Zelaya`, ssn: `999887777`, salary: 25000, dno: 4, isNew: false },
+      { fname: `Jennifer`, lname: `Wallace`, ssn: `987654321`, salary: 43000, dno: 4, isNew: false }
+    ];
+    var employeeInstance = [];
+
+    function cloneInitialInstance() {
+      var copy = [];
+      for (var i = 0; i < INITIAL_INSTANCE.length; i++) {
+        var r = INITIAL_INSTANCE[i];
+        copy.push({ fname: r.fname, lname: r.lname, ssn: r.ssn, salary: r.salary, dno: r.dno, isNew: false });
+      }
+      return copy;
+    }
+
+    function renderInstanceTable() {
+      var tbody = document.getElementById('instance-tbody');
+      var badge = document.getElementById('instance-row-count');
+      if (!tbody) return;
+
+      var html = ``;
+      for (var i = 0; i < employeeInstance.length; i++) {
+        var row = employeeInstance[i];
+        var cls = row.isNew ? ` class="is-new"` : ``;
+        html += `<tr${cls}>
+          <td>${row.fname}</td>
+          <td>${row.lname}</td>
+          <td style="font-family: var(--font-label);">${row.ssn}</td>
+          <td class="num-cell">$${Number(row.salary).toLocaleString()}</td>
+          <td class="num-cell">${row.dno}</td>
+        </tr>`;
+      }
+      tbody.innerHTML = html;
+      if (badge) badge.textContent = employeeInstance.length + ` Tuples Loaded`;
+    }
+
+    function showInstanceFeedback(msg, isError) {
+      var fb = document.getElementById('instance-feedback');
+      if (!fb) return;
+      fb.textContent = msg;
+      fb.className = `inline-feedback is-visible ` + (isError ? `is-error` : `is-ok`);
+    }
+
+    function insertInstanceRow() {
+      var fnameEl = document.getElementById('inp-fname');
+      var lnameEl = document.getElementById('inp-lname');
+      var ssnEl = document.getElementById('inp-ssn');
+      var salEl = document.getElementById('inp-salary');
+      var dnoEl = document.getElementById('inp-dno');
+      if (!fnameEl || !lnameEl || !ssnEl || !salEl || !dnoEl) return;
+
+      var fname = fnameEl.value.trim();
+      var lname = lnameEl.value.trim();
+      var ssn = ssnEl.value.trim();
+      var salary = Number(salEl.value);
+      var dno = Number(dnoEl.value);
+
+      if (!fname || !lname) {
+        showInstanceFeedback(`NOT NULL constraint failed: Fname and Lname are required attributes in the EMPLOYEE schema.`, true);
+        return;
+      }
+      if (!/^\d{9}$/.test(ssn)) {
+        showInstanceFeedback(`Domain constraint failed: Ssn must be a 9-digit CHAR(9) identifier (e.g., 453453453).`, true);
+        return;
+      }
+      for (var i = 0; i < employeeInstance.length; i++) {
+        if (employeeInstance[i].ssn === ssn) {
+          showInstanceFeedback(`Primary Key violation: Ssn '${ssn}' already exists in this instance. The schema enforces uniqueness.`, true);
+          return;
+        }
+      }
+      if (isNaN(salary) || salary <= 0) {
+        showInstanceFeedback(`Integrity constraint failed: Salary must be a positive number (> 0). Instance unchanged.`, true);
+        return;
+      }
+      if (isNaN(dno) || dno < 1) {
+        showInstanceFeedback(`Foreign Key / Domain warning: Dno must be a valid positive department number.`, true);
+        return;
+      }
+
+      employeeInstance.push({ fname: fname, lname: lname, ssn: ssn, salary: salary, dno: dno, isNew: true });
+      renderInstanceTable();
+      showInstanceFeedback(`Instance updated: Inserted (${fname} ${lname}, Ssn ${ssn}). Notice the EMPLOYEE schema definition did not change.`, false);
+    }
+
+    function testDuplicateSsn() {
+      var ssnEl = document.getElementById('inp-ssn');
+      if (ssnEl) ssnEl.value = `123456789`;
+      insertInstanceRow();
+    }
+
+    function testNegativeSalary() {
+      var salEl = document.getElementById('inp-salary');
+      var ssnEl = document.getElementById('inp-ssn');
+      if (salEl) salEl.value = `-5000`;
+      if (ssnEl) ssnEl.value = `888665555`;
+      insertInstanceRow();
+    }
+
+    function resetInstance() {
+      employeeInstance = cloneInitialInstance();
+      var fnameEl = document.getElementById('inp-fname');
+      var lnameEl = document.getElementById('inp-lname');
+      var ssnEl = document.getElementById('inp-ssn');
+      var salEl = document.getElementById('inp-salary');
+      var dnoEl = document.getElementById('inp-dno');
+      if (fnameEl) fnameEl.value = `Ramesh`;
+      if (lnameEl) lnameEl.value = `Narayan`;
+      if (ssnEl) ssnEl.value = `666884444`;
+      if (salEl) salEl.value = `38000`;
+      if (dnoEl) dnoEl.value = `5`;
+      renderInstanceTable();
+      var fb = document.getElementById('instance-feedback');
+      if (fb) fb.className = `inline-feedback`;
+    }
+
+    // =========================================================================
+    // 4. THREE-SCHEMA ARCHITECTURE & DATA INDEPENDENCE
+    // =========================================================================
+    var currentChangeMode = 'baseline';
+    var currentSelectedTier = 'external';
+
+    var TIER_DETAILS = {
+      external: {
+        title: `External Level (View Schema)`,
+        role: `Presents customized subsets of data to specific user groups while hiding sensitive or irrelevant columns.`,
+        codeLabel: `Example: Project Coordinator External View`,
+        code: `CREATE VIEW DEPT5_STAFF AS\nSELECT Fname, Lname, Dno\nFROM EMPLOYEE\nWHERE Dno = 5;\n-- Notice: Salary & Ssn are hidden!`
+      },
+      conceptual: {
+        title: `Conceptual Level (Logical Schema)`,
+        role: `Defines the logical structure of the whole database for the community of users—entities, data types, relationships, and constraints.`,
+        codeLabel: `Logical Definition in Data Dictionary`,
+        code: `EMPLOYEE(Fname, Lname, Ssn, Bdate, Address, Salary, Super_ssn, Dno)\nDEPARTMENT(Dname, Dnumber, Mgr_ssn, Mgr_start_date)\nPRIMARY KEY(Ssn), FOREIGN KEY(Dno) -> DEPARTMENT`
+      },
+      internal: {
+        title: `Internal Level (Physical Schema)`,
+        role: `Describes the physical storage layout on disk—file organization (heap, sorted, hashed), record byte offsets, compression, and indexes.`,
+        codeLabel: `Physical Storage Representation`,
+        code: `FILE: /db/data/employee.dat (4KB Slotted Pages)\nRECORD_SIZE: 112 bytes | ALIGNMENT: 8-byte\nACCESS_PATH: B+ Tree Index on Ssn (Height = 3)`
+      }
+    };
+
+    function triggerSchemaChange(mode) {
+      currentChangeMode = mode;
+      var btns = ['baseline', 'physical', 'logical'];
+      for (var i = 0; i < btns.length; i++) {
+        var b = document.getElementById('indep-btn-' + btns[i]);
+        if (b) b.classList.toggle('is-active', btns[i] === mode);
+      }
+
+      var extTier = document.getElementById('tier-external');
+      var conTier = document.getElementById('tier-conceptual');
+      var intTier = document.getElementById('tier-internal');
+      var bExt = document.getElementById('badge-external');
+      var bCon = document.getElementById('badge-conceptual');
+      var bInt = document.getElementById('badge-internal');
+
+      if (!extTier || !conTier || !intTier) return;
+      extTier.classList.remove('is-changed', 'is-shielded');
+      conTier.classList.remove('is-changed', 'is-shielded');
+      intTier.classList.remove('is-changed', 'is-shielded');
+
+      if (mode === 'baseline') {
+        if (bExt) { bExt.textContent = `Stable`; bExt.className = `tag-chip positive`; }
+        if (bCon) { bCon.textContent = `Stable`; bCon.className = `tag-chip slate`; }
+        if (bInt) { bInt.textContent = `Stable`; bInt.className = `tag-chip slate`; }
+      } else if (mode === 'physical') {
+        intTier.classList.add('is-changed');
+        conTier.classList.add('is-shielded');
+        extTier.classList.add('is-shielded');
+        if (bInt) { bInt.textContent = `Modified (New B+ Index)`; bInt.className = `tag-chip`; }
+        if (bCon) { bCon.textContent = `Shielded (Unchanged)`; bCon.className = `tag-chip positive`; }
+        if (bExt) { bExt.textContent = `Shielded (Unchanged)`; bExt.className = `tag-chip positive`; }
+      } else if (mode === 'logical') {
+        conTier.classList.add('is-changed');
+        extTier.classList.add('is-shielded');
+        if (bCon) { bCon.textContent = `Modified (+Email Column)`; bCon.className = `tag-chip`; }
+        if (bExt) { bExt.textContent = `Shielded via Mapping`; bExt.className = `tag-chip positive`; }
+        if (bInt) { bInt.textContent = `Adapted Storage`; bInt.className = `tag-chip slate`; }
+      }
+      renderTierInspector();
+    }
+
+    function inspectTier(tier) {
+      currentSelectedTier = tier;
+      var tiers = ['external', 'conceptual', 'internal'];
+      for (var i = 0; i < tiers.length; i++) {
+        var el = document.getElementById('tier-' + tiers[i]);
+        if (el) el.classList.toggle('is-selected', tiers[i] === tier);
+      }
+      renderTierInspector();
+    }
+
+    function renderTierInspector() {
+      var box = document.getElementById('tier-inspector');
+      if (!box) return;
+      var info = TIER_DETAILS[currentSelectedTier];
+      if (!info) return;
+
+      var impactNote = ``;
+      if (currentChangeMode === 'physical') {
+        impactNote = `<div class="aside-box" style="margin-top: var(--space-md);">
+          <span class="card-kicker">Physical Data Independence Active</span>
+          <p style="font-size: 0.875rem;">We reorganized the Internal Schema (moving data files to SSD and adding a hash/B+ index). Because the Conceptual/Internal mapping absorbs the change, neither the Conceptual Schema nor any External View or application query has to be rewritten.</p>
+        </div>`;
+      } else if (currentChangeMode === 'logical') {
+        impactNote = `<div class="aside-box" style="margin-top: var(--space-md);">
+          <span class="card-kicker">Logical Data Independence Active</span>
+          <p style="font-size: 0.875rem;">We added a new <code>Email</code> column to the Conceptual Schema. The External/Conceptual mapping preserves existing views (such as <code>DEPT5_STAFF</code>) so legacy applications continue running undisturbed.</p>
+        </div>`;
+      }
+
+      box.innerHTML = `
+        <span class="card-kicker">Layer Inspector</span>
+        <h3 style="font-size: 1.375rem; margin-bottom: var(--space-xs);">${info.title}</h3>
+        <p style="font-size: 0.9375rem; color: var(--on-surface-variant); margin-bottom: var(--space-md);">${info.role}</p>
+        <div class="code-panel">
+          <span class="card-kicker" style="margin: 0;">${info.codeLabel}</span>
+          <pre>${info.code}</pre>
+        </div>
+        ${impactNote}
+      `;
+    }
+
+    // =========================================================================
+    // 5. DATABASE ENGINE & QUERY TRACE
+    // =========================================================================
+    var ENGINE_NODES = {
+      users: {
+        title: `Naive Users & Application Programmers`,
+        layer: `User & Interface Layer`,
+        desc: `Naive (end) users interact through pre-written forms and interfaces (e.g., bank tellers or students checking grades). Application programmers write host-language software embedded with DML calls.`
+      },
+      sophisticated: {
+        title: `Sophisticated Users & Analysts`,
+        layer: `User & Interface Layer`,
+        desc: `Engineers, scientists, and business analysts who formulate ad-hoc requests directly in a query language like SQL—processed directly by the DML Compiler without writing full host programs.`
+      },
+      dba: {
+        title: `Database Administrator (DBA)`,
+        layer: `Central Governance`,
+        desc: `Has central control over the DBMS: defines schemas, configures physical storage and access methods, grants authorization, performs periodic backups, monitors disk space, and tunes slow queries.`
+      },
+      ddl: {
+        title: `DDL Interpreter`,
+        layer: `Query Processor`,
+        desc: `Interprets Data Definition Language (DDL) statements such as CREATE TABLE and records table templates, constraints, and key rules inside the Data Dictionary.`
+      },
+      dml: {
+        title: `DML Compiler & Query Optimizer`,
+        layer: `Query Processor`,
+        desc: `Translates high-level DML statements (SQL) into an evaluation plan of low-level instructions. Crucially, it performs query optimization—picking the lowest-cost execution strategy among alternatives.`
+      },
+      eval: {
+        title: `Query Evaluation Engine`,
+        layer: `Query Processor`,
+        desc: `Executes the low-level evaluation plan instructions generated by the DML compiler, coordinating scans, joins, and filters with the Storage Manager.`
+      },
+      auth: {
+        title: `Authorization & Integrity Manager`,
+        layer: `Storage Manager`,
+        desc: `Verifies that the user holds proper privileges to read or modify requested data and enforces integrity constraints (Primary Keys, Foreign Keys, CHECK rules) before committing changes.`
+      },
+      tx: {
+        title: `Transaction Manager`,
+        layer: `Storage Manager`,
+        desc: `Ensures the database remains consistent despite system failures and coordinates concurrent transactions so overlapping updates do not corrupt data.`
+      },
+      file: {
+        title: `File Manager`,
+        layer: `Storage Manager`,
+        desc: `Manages allocation of space on disk storage and maintains the data structures used to represent information stored on disk.`
+      },
+      buf: {
+        title: `Buffer Manager`,
+        layer: `Storage Manager`,
+        desc: `Fetches data blocks from disk into main memory and decides which cached pages to retain or evict—critical for bridging slow disk I/O with fast CPU execution.`
+      },
+      datafiles: {
+        title: `Data Files`,
+        layer: `Physical Storage`,
+        desc: `Store the actual database tuples and records themselves on secondary storage devices.`
+      },
+      dict: {
+        title: `Data Dictionary`,
+        layer: `Physical Storage`,
+        desc: `Stores metadata ("data about data"): relation schemas, attribute types, integrity constraints, primary keys, and user authorization tables.`
+      },
+      indices: {
+        title: `Indices`,
+        layer: `Physical Storage`,
+        desc: `Provide fast access paths (pointers) to data items holding a particular key value, avoiding full sequential table scans.`
+      }
+    };
+
+    var ENGINE_TRACES = {
+      ddl: {
+        title: `DDL Flow: CREATE TABLE DEPARTMENT (...)`,
+        nodes: ['dba', 'ddl', 'dict'],
+        steps: [
+          `1. DBA submits a CREATE TABLE DDL statement specifying columns, Primary Key, and Foreign Key.`,
+          `2. DDL Interpreter parses the definition and checks syntax.`,
+          `3. Schema template and integrity constraints are written as metadata into the Data Dictionary.`
+        ]
+      },
+      dml: {
+        title: `DML Flow: SELECT Fname FROM EMPLOYEE WHERE Ssn = '123456789'`,
+        nodes: ['sophisticated', 'dml', 'eval', 'auth', 'buf', 'indices', 'datafiles'],
+        steps: [
+          `1. Sophisticated user submits declarative SQL query.`,
+          `2. DML Compiler translates SQL into Relational Algebra operations and optimizes to use the Ssn Index.`,
+          `3. Query Evaluation Engine invokes Storage Manager: Auth Manager checks read permissions.`,
+          `4. Buffer Manager reads index block and data page from Indices & Data Files into memory and returns 'John'.`
+        ]
+      },
+      dba: {
+        title: `DBA Governance Flow: Authorization & Routine Maintenance`,
+        nodes: ['dba', 'ddl', 'auth', 'dict', 'file'],
+        steps: [
+          `1. DBA grants SELECT privilege on DEPT5_STAFF to project leads.`,
+          `2. DDL Interpreter updates permission metadata in the Data Dictionary.`,
+          `3. Auth & Integrity Manager enforces these rules on every future query; File Manager monitors free disk space for backups.`
+        ]
+      }
+    };
+
+    var activeTrace = 'none';
+
+    function selectEngineNode(nodeKey) {
+      var allKeys = Object.keys(ENGINE_NODES);
+      for (var i = 0; i < allKeys.length; i++) {
+        var el = document.getElementById('node-' + allKeys[i]);
+        if (el) el.classList.toggle('is-active', allKeys[i] === nodeKey);
+      }
+      renderEnginePanel(nodeKey);
+    }
+
+    function runEngineTrace(traceKey) {
+      activeTrace = traceKey;
+      var traceKeys = ['none', 'ddl', 'dml', 'dba'];
+      for (var i = 0; i < traceKeys.length; i++) {
+        var b = document.getElementById('trace-btn-' + traceKeys[i]);
+        if (b) b.classList.toggle('is-active', traceKeys[i] === traceKey);
+      }
+
+      var allKeys = Object.keys(ENGINE_NODES);
+      var litNodes = traceKey === 'none' ? [] : ENGINE_TRACES[traceKey].nodes;
+      for (var j = 0; j < allKeys.length; j++) {
+        var el = document.getElementById('node-' + allKeys[j]);
+        if (!el) continue;
+        el.classList.remove('is-traced', 'is-active');
+        if (litNodes.indexOf(allKeys[j]) !== -1) {
+          el.classList.add('is-traced');
+        }
+      }
+      renderEnginePanel(traceKey === 'none' ? 'dml' : null);
+    }
+
+    function renderEnginePanel(nodeKey) {
+      var panel = document.getElementById('engine-detail-panel');
+      if (!panel) return;
+
+      if (activeTrace !== 'none' && !nodeKey) {
+        var tr = ENGINE_TRACES[activeTrace];
+        var listHtml = ``;
+        for (var i = 0; i < tr.steps.length; i++) {
+          listHtml += `<li class="is-lit">${tr.steps[i]}</li>`;
+        }
+        panel.innerHTML = `
+          <span class="tag-chip">Active Execution Trace</span>
+          <h3 style="font-size: 1.25rem; margin-top: 0.5rem;">${tr.title}</h3>
+          <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin-top: 0.25rem;">Highlighted modules on the left participate in this request. Click any individual module to inspect its standalone role.</p>
+          <ul class="trace-steps">${listHtml}</ul>
+        `;
+        return;
+      }
+
+      var info = ENGINE_NODES[nodeKey || 'dml'];
+      panel.innerHTML = `
+        <span class="tag-chip slate">${info.layer}</span>
+        <h3 style="font-size: 1.375rem; margin-top: 0.5rem; margin-bottom: 0.5rem;">${info.title}</h3>
+        <p class="prose" style="font-size: 0.96875rem;">${info.desc}</p>
+        <div class="aside-box" style="margin-top: var(--space-md);">
+          <span class="card-kicker">Tip</span>
+          <p style="font-size: 0.875rem;">Use the trace buttons above to watch how DDL schema creation, DML queries, and DBA authorization flow across multiple modules simultaneously.</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. SEMANTIC VS KEYWORD SEARCH SIMULATOR
+    // =========================================================================
+    // 4D concept axes: [Compensation/HR, Management/Research, Academic/University, Governance/Security]
+    var SEMANTIC_CORPUS = [
+      {
+        id: `REC-101`,
+        title: `EMPLOYEE.Salary & Payroll Records`,
+        text: `Stores annual wages, tax withholdings, and direct-deposit disbursements for staff.`,
+        vec: [0.96, 0.15, 0.05, 0.20]
+      },
+      {
+        id: `REC-102`,
+        title: `DEPARTMENT.Mgr_ssn — Franklin Wong`,
+        text: `Identifies the supervisor and department head overseeing Research Division projects.`,
+        vec: [0.22, 0.95, 0.08, 0.30]
+      },
+      {
+        id: `REC-103`,
+        title: `UNIVERSITY.GRADE_REPORT`,
+        text: `Records letter grades, numeric GPA points, and enrolled course sections per learner.`,
+        vec: [0.05, 0.10, 0.97, 0.12]
+      },
+      {
+        id: `REC-104`,
+        title: `DBA Authorization & Backup Policy`,
+        text: `Defines access privileges, periodic recovery snapshots, and disk integrity checks.`,
+        vec: [0.15, 0.25, 0.10, 0.97]
+      }
+    ];
+
+    var SEMANTIC_QUERIES = [
+      {
+        text: `employee pay and compensation`,
+        keywords: [`employee`, `pay`, `compensation`],
+        vec: [0.95, 0.12, 0.04, 0.18]
+      },
+      {
+        text: `who leads research division?`,
+        keywords: [`leads`, `research`, `division`],
+        vec: [0.18, 0.96, 0.05, 0.22]
+      },
+      {
+        text: `student academic transcript`,
+        keywords: [`student`, `academic`, `transcript`],
+        vec: [0.05, 0.08, 0.98, 0.10]
+      },
+      {
+        text: `protecting schema and backups`,
+        keywords: [`protecting`, `schema`, `backups`],
+        vec: [0.12, 0.22, 0.08, 0.96]
+      }
+    ];
+
+    function cosineSim(a, b) {
+      var dot = 0, magA = 0, magB = 0;
+      for (var i = 0; i < a.length; i++) {
+        dot += a[i] * b[i];
+        magA += a[i] * a[i];
+        magB += b[i] * b[i];
+      }
+      if (magA === 0 || magB === 0) return 0;
+      return dot / (Math.sqrt(magA) * Math.sqrt(magB));
+    }
+
+    function runSemanticSearch(queryIdx) {
+      for (var i = 0; i < SEMANTIC_QUERIES.length; i++) {
+        var btn = document.getElementById('sem-q-' + i);
+        if (btn) btn.classList.toggle('is-active', i === queryIdx);
+      }
+
+      var q = SEMANTIC_QUERIES[queryIdx];
+      var kwContainer = document.getElementById('keyword-results');
+      var semContainer = document.getElementById('semantic-results');
+      if (!q || !kwContainer || !semContainer) return;
+
+      // Exact keyword overlap check
+      var kwHtml = ``;
+      var kwHits = 0;
+      for (var r = 0; r < SEMANTIC_CORPUS.length; r++) {
+        var doc = SEMANTIC_CORPUS[r];
+        var hay = (doc.title + ` ` + doc.text).toLowerCase();
+        var matched = [];
+        for (var k = 0; k < q.keywords.length; k++) {
+          if (hay.indexOf(q.keywords[k]) !== -1) matched.push(q.keywords[k]);
+        }
+        if (matched.length > 0) {
+          kwHits++;
+          kwHtml += `<div class="search-hit is-top">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong>${doc.title}</strong>
+              <span class="tag-chip positive">Matched: ${matched.join(`, `)}</span>
+            </div>
+            <p style="font-size: 0.8125rem; color: var(--on-surface-variant); margin-top: 0.25rem;">${doc.text}</p>
+          </div>`;
+        }
+      }
+      if (kwHits === 0) {
+        kwHtml = `<div class="search-hit" style="background: var(--error-tint); border-color: var(--error);">
+          <strong style="color: var(--error);">0 Exact Keyword Matches Found</strong>
+          <p style="font-size: 0.8125rem; color: var(--on-surface); margin-top: 0.25rem;">SQL <code>LIKE</code> missed all records because synonyms ("pay" vs "wages/salary", "transcript" vs "grade report") do not share identical character tokens.</p>
+        </div>`;
+      }
+      kwContainer.innerHTML = kwHtml;
+
+      // Semantic cosine ranking
+      var scored = [];
+      for (var s = 0; s < SEMANTIC_CORPUS.length; s++) {
+        var item = SEMANTIC_CORPUS[s];
+        scored.push({ doc: item, score: cosineSim(q.vec, item.vec) });
+      }
+      scored.sort(function(x, y) { return y.score - x.score; });
+
+      var semHtml = ``;
+      for (var idx = 0; idx < scored.length; idx++) {
+        var entry = scored[idx];
+        var pct = Math.round(entry.score * 100);
+        var cls = idx === 0 ? `search-hit is-top` : `search-hit`;
+        var badge = idx === 0 ? `<span class="tag-chip positive">Top Semantic Match · ${pct}%</span>` : `<span class="dossier-meta">${pct}% similarity</span>`;
+        semHtml += `<div class="${cls}">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+            <strong>${entry.doc.title}</strong>
+            ${badge}
+          </div>
+          <p style="font-size: 0.8125rem; color: var(--on-surface-variant); margin-top: 0.25rem;">${entry.doc.text}</p>
+          <div class="sim-bar-track"><div class="sim-bar-fill" style="width: ${pct}%;"></div></div>
+        </div>`;
+      }
+      semContainer.innerHTML = semHtml;
+    }
+
+    // =========================================================================
+    // 7. CONCEPT MASTERY CHECK
+    // =========================================================================
+    var QUIZ_ITEMS = [
+      {
+        q: `Which problem of early file-processing systems occurs when an employee’s address is updated in the HR file but remains outdated in the Payroll file?`,
+        options: [
+          `Data redundancy and inconsistency`,
+          `Physical data independence`,
+          `Query optimization failure`,
+          `Buffer eviction overhead`
+        ],
+        correct: 0,
+        explain: `Storing the same fact across multiple independent files wastes space (redundancy) and causes conflicting copies when one file is updated without the others (inconsistency).`
+      },
+      {
+        q: `Who defined the relational data model in the late 1960s/1970s—work that later earned the ACM Turing Award and sparked IBM System R and UC Berkeley’s Ingres?`,
+        options: [
+          `Edgar F. (Ted) Codd`,
+          `Tim Berners-Lee`,
+          `Alan Turing`,
+          `Grace Hopper`
+        ],
+        correct: 0,
+        explain: `Ted Codd formulated the relational model, shifting databases away from pointer-heavy hierarchical and network navigation toward tabular relations.`
+      },
+      {
+        q: `Which property lets a DBA add a B+ Tree index or migrate files to SSDs at the Internal Level without rewriting application queries or the Conceptual Schema?`,
+        options: [
+          `Physical data independence`,
+          `Logical data independence`,
+          `Lossless join decomposition`,
+          `Two-phase locking`
+        ],
+        correct: 0,
+        explain: `Physical data independence insulates the Conceptual and External schemas from changes in physical storage structures and access paths at the Internal Level.`
+      },
+      {
+        q: `Inside the DBMS Engine, which module translates SQL queries into a low-level evaluation plan and selects the lowest-cost execution strategy?`,
+        options: [
+          `DML Compiler (Query Optimizer)`,
+          `DDL Interpreter`,
+          `Buffer Manager`,
+          `Authorization Manager`
+        ],
+        correct: 0,
+        explain: `The DML compiler translates declarative DML statements into an evaluation plan and performs query optimization to choose the lowest-cost plan; the DDL interpreter records schema templates in the Data Dictionary.`
+      },
+      {
+        q: `Why do modern databases integrate vector embeddings alongside relational tables?`,
+        options: [
+          `To retrieve conceptually related records by semantic similarity even when exact keywords differ`,
+          `To replace primary keys with sequential magnetic tape reels`,
+          `To disable integrity constraints during concurrent writes`,
+          `To eliminate the need for a Data Dictionary`
+        ],
+        correct: 0,
+        explain: `Embedding-based semantic search encodes meaning into vector space, allowing hybrid retrieval that catches conceptual matches missed by exact keyword filters.`
+      }
+    ];
+
+    var quizAnswers = {};
+
+    function renderQuiz() {
+      var container = document.getElementById('quiz-container');
+      if (!container) return;
+      var html = ``;
+      for (var i = 0; i < QUIZ_ITEMS.length; i++) {
+        var item = QUIZ_ITEMS[i];
+        var chosen = quizAnswers[i];
+        var optsHtml = ``;
+        for (var j = 0; j < item.options.length; j++) {
+          var cls = `quiz-opt`;
+          if (chosen !== undefined) {
+            if (j === item.correct) cls += ` is-correct`;
+            else if (j === chosen) cls += ` is-wrong`;
+          }
+          optsHtml += `<button type="button" class="${cls}" onclick="answerQuiz(${i}, ${j})">${item.options[j]}</button>`;
+        }
+        var explainHtml = chosen !== undefined
+          ? `<div class="quiz-explain"><strong>${chosen === item.correct ? `Correct:` : `Review:`}</strong> ${item.explain}</div>`
+          : ``;
+
+        html += `<div class="quiz-card">
+          <span class="card-kicker">Question 0${i + 1}</span>
+          <h3 style="font-size: 1.125rem; line-height: 1.35;">${item.q}</h3>
+          <div class="quiz-options">${optsHtml}</div>
+          ${explainHtml}
+        </div>`;
+      }
+      container.innerHTML = html;
+      updateQuizScore();
+    }
+
+    function answerQuiz(qIdx, optIdx) {
+      quizAnswers[qIdx] = optIdx;
+      renderQuiz();
+    }
+
+    function updateQuizScore() {
+      var badge = document.getElementById('quiz-score-badge');
+      if (!badge) return;
+      var score = 0;
+      for (var i = 0; i < QUIZ_ITEMS.length; i++) {
+        if (quizAnswers[i] === QUIZ_ITEMS[i].correct) score++;
+      }
+      badge.textContent = `Score: ` + score + ` / ` + QUIZ_ITEMS.length;
+    }
+
+    // Initialize all interactive modules on load
+    document.addEventListener('DOMContentLoaded', function() {
+      renderFsSimulator();
+      selectEra('1970s');
+      employeeInstance = cloneInitialInstance();
+      renderInstanceTable();
+      inspectTier('external');
+      selectEngineNode('dml');
+      runSemanticSearch(0);
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
